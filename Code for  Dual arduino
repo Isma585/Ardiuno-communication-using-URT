@@ -1,0 +1,101 @@
+// Transmitter program (Arduino 1)
+// TRANSMITTER - Arduino 1 (Switch Side)
+// TX -> RX of other Arduino
+// RX -> TX of other Arduino
+// GND -> GND
+const int btnStop = 2;
+const int btnLeft = 3;
+const int btnRight = 4;
+const int btnMove = 5;
+ 
+void setup() {
+  Serial.begin(9600);
+  pinMode(btnStop, INPUT_PULLUP);
+  pinMode(btnLeft, INPUT_PULLUP);
+  pinMode(btnRight, INPUT_PULLUP);
+  pinMode(btnMove, INPUT_PULLUP);
+}
+ 
+void loop() {
+  // Button pressed = LOW because of PULLUP
+  if (digitalRead(btnStop) == LOW) {
+    Serial.println("0000"); // STOP
+    delay(300);
+  }
+  else if (digitalRead(btnLeft) == LOW) {
+    Serial.println("0101"); // LEFT
+    delay(300);
+  }
+  else if (digitalRead(btnRight) == LOW) {
+    Serial.println("1010"); // RIGHT
+    delay(300);
+  }
+  else if (digitalRead(btnMove) == LOW) {
+    Serial.println("1111"); // MOVE / FORWARD
+    delay(300);
+  }
+}
+
+
+
+
+
+// Receiver program (Arduino 2)
+// RECEIVER - Arduino 2 (LED / Car Side)
+// RX -> TX of other Arduino
+// TX -> RX of other Arduino
+// GND -> GND
+const int led1 = 8;   // Front Left / Wheel 1
+const int led2 = 9;   // Front Right / Wheel 2
+const int led3 = 10;  // Back Left / Wheel 3
+const int led4 = 11;  // Back Right / Wheel 4
+ 
+void setup() {
+  Serial.begin(9600);
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+  pinMode(led3, OUTPUT);
+  pinMode(led4, OUTPUT);
+  // Start with all OFF = STOP
+  allOff();
+}
+ 
+void loop() {
+  if (Serial.available() > 0) {
+    String code = Serial.readStringUntil('\n');
+    code.trim();
+ 
+    if (code == "0000") {        // STOP
+      allOff();
+    }
+    else if (code == "0101") {   // LEFT
+      digitalWrite(led1, LOW);
+      digitalWrite(led2, HIGH);
+      digitalWrite(led3, LOW);
+      digitalWrite(led4, HIGH);
+    }
+    else if (code == "1010") {   // RIGHT
+      digitalWrite(led1, HIGH);
+      digitalWrite(led2, LOW);
+      digitalWrite(led3, HIGH);
+      digitalWrite(led4, LOW);
+    }
+    else if (code == "1111") {   // MOVE / FORWARD
+      allOn();
+    }
+  }
+}
+ 
+void allOff() {
+  digitalWrite(led1, LOW);
+  digitalWrite(led2, LOW);
+  digitalWrite(led3, LOW);
+  digitalWrite(led4, LOW);
+}
+ 
+void allOn() {
+  digitalWrite(led1, HIGH);
+  digitalWrite(led2, HIGH);
+  digitalWrite(led3, HIGH);
+  digitalWrite(led4, HIGH);
+}
